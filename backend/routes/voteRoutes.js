@@ -1,0 +1,13 @@
+const express = require('express');
+const router = express.Router();
+const voteController = require('../controllers/voteController');
+const userAuth = require('../middleware/userAuth');
+router.post('/', userAuth, voteController.voteProduct);
+router.delete('/:productId', userAuth, voteController.removeVote);
+router.get('/my-votes', userAuth, voteController.getUserVotes);
+router.get('/product/:productId', voteController.getProductVotes);
+router.get('/stats/:productId', voteController.getVoteStats);
+router.get('/category-stats/:categoryId', voteController.getCategoryVoteStats);
+router.get('/subcategory-stats/:subcategoryId', voteController.getSubcategoryVoteStats);
+router.get('/breakdown/:productId', voteController.getProductVotingBreakdown);
+module.exports = router;

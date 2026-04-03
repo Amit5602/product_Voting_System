@@ -1,0 +1,16 @@
+const express = require('express');
+const router = express.Router();
+const productController = require('../controllers/productController');
+const auth = require('../middleware/auth');
+router.get('/', productController.getAllProducts);
+router.get('/search', productController.searchProducts);
+router.get('/trending', productController.getTrendingProducts);
+router.get('/leaderboard', productController.getLeaderboard);
+router.get('/subcategory/:subcategoryId', productController.getProductsBySubcategory);
+router.get('/category/:categoryId', productController.getProductsByCategory);
+router.get('/:id', productController.getProduct);
+router.post('/', auth, productController.createProduct);
+router.put('/:id', auth, productController.updateProduct);
+router.delete('/:id', auth, productController.deleteProduct);
+router.get('/company/my-products', auth, productController.getCompanyProducts);
+module.exports = router;

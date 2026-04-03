@@ -1,0 +1,13 @@
+const express=require('express');
+const router=express.Router();
+const categoryController=require('../controllers/categoryController');
+const upload = require('../middleware/upload');
+const protect=require('../middleware/auth');
+const adminHeavyOnly = require('../middleware/featureFlag');
+router.get("/", categoryController.getCategories);
+router.get("/:id", categoryController.getCategoryById);
+router.use(protect);
+router.post("/create", adminHeavyOnly, upload.single('image'), categoryController.createCategory);
+router.put("/update", adminHeavyOnly, upload.single('image'), categoryController.updateCategory);
+router.delete("/delete", adminHeavyOnly, categoryController.deleteCategory);
+module.exports=router;
