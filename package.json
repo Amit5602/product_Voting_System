@@ -1,0 +1,16 @@
+{
+  "name": "product-voting-master",
+  "version": "1.0.0",
+  "description": "Premium Product Voting Platform - Full Stack MERN Application",
+  "main": "server.js",
+  "scripts": {
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "server": "cd backend && npm run dev",
+    "client": "cd frontend && npm start",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "seed": "cd backend && node scripts/seedData.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

@@ -7,9 +7,9 @@ const connectDB = async () => {
       useUnifiedTopology: true
     });
 
-    console.log("MongoDB Connected");
+    console.log("✅ MongoDB Connected Successfully");
   } catch (error) {
-    console.log("Error connect to the mongoose", error);
+    console.error("❌ MongoDB connection error:", error);
   }
 };
 

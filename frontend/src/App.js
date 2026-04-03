@@ -17,7 +17,7 @@ import Profile from './pages/Profile.jsx';
 import Navbar from './components/Navbar.jsx';
 
 import './App.css';
-import HumenBadge from './components/HumenBadge.js';
+import HumanBadge from './components/HumenBadge.js';
 
 /* Wrapper so we can use useLocation inside BrowserRouter */
 function AppContent({ user, setUser, logout, loading }) {
@@ -82,7 +82,7 @@ function AppContent({ user, setUser, logout, loading }) {
         </footer>
       )}
 
-      <HumenBadge />
+      <HumanBadge />
     </>
   );
 }

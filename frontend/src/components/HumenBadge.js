@@ -1,6 +1,6 @@
 import React from 'react';
 
-const HumenBadge = () => {
+const HumanBadge = () => {
   return (
     <div style={{
       position: 'fixed',
@@ -17,4 +17,4 @@ const HumenBadge = () => {
   );
 };
 
-export default HumenBadge;
+export default HumanBadge;
