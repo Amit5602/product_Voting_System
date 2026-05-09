@@ -318,5 +318,51 @@ module.exports = {
   getProductsBySubcategory,
   getProductsByCategory,
   getLeaderboard,
-  searchProducts
+  searchProducts,
+  aiSearchProducts: async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q) return res.json([]);
+
+      const searchTerms = q.toLowerCase().split(' ').filter(t => t.length > 2);
+      const searchRegex = new RegExp(q, 'i');
+
+      // AI-Like logic: Search name, description, and features with relevance weighting
+      const results = await Product.find({ isActive: true })
+        .populate('category', 'title')
+        .populate('company', 'name companyName');
+
+      const scoredResults = results.map(product => {
+        let score = 0;
+        const name = product.name.toLowerCase();
+        const desc = product.description.toLowerCase();
+        
+        // Literal match (High weight)
+        if (name.includes(q.toLowerCase())) score += 10;
+        if (desc.includes(q.toLowerCase())) score += 5;
+
+        // Individual term matches
+        searchTerms.forEach(term => {
+          if (name.includes(term)) score += 3;
+          if (desc.includes(term)) score += 1;
+        });
+
+        // Feature matches
+        if (product.features) {
+          product.features.forEach(f => {
+            if (f.toLowerCase().includes(q.toLowerCase())) score += 4;
+          });
+        }
+
+        return { product, score };
+      })
+      .filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(item => item.product);
+
+      res.json(scoredResults);
+    } catch (error) {
+      res.status(500).json({ message: 'AI Search Error', error: error.message });
+    }
+  }
 };

@@ -1,3 +1,4 @@
+import API_BASE_URL from '..\apiConfig';
 import React, { useState, useEffect } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 
@@ -19,10 +20,10 @@ const Profile = ({ user }) => {
             if (!token) throw new Error("No token found");
 
             const [profileRes, votesRes] = await Promise.all([
-                fetch('http://localhost:5000/api/users/profile', {
+                fetch(`${API_BASE_URL}/api/users/profile`, {
                     headers: { Authorization: `Bearer ${token}` }
                 }),
-                fetch('http://localhost:5000/api/users/votes', {
+                fetch(`${API_BASE_URL}/api/users/votes`, {
                     headers: { Authorization: `Bearer ${token}` }
                 })
             ]);
@@ -123,3 +124,4 @@ const Profile = ({ user }) => {
 };
 
 export default Profile;
+

@@ -1,3 +1,4 @@
+import API_BASE_URL from '..\apiConfig';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -31,7 +32,7 @@ const CreateProduct = ({ user }) => {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/categories");
+      const res = await fetch(`${API_BASE_URL}/api/categories`);
 
       if (!res.ok) throw new Error("Failed to load categories");
 
@@ -108,7 +109,7 @@ const CreateProduct = ({ user }) => {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:5000/api/products", {
+      const response = await fetch(`${API_BASE_URL}/api/products`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -290,3 +291,4 @@ const CreateProduct = ({ user }) => {
 };
 
 export default CreateProduct;
+

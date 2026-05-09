@@ -1,5 +1,7 @@
+import API_BASE_URL from '..\apiConfig';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import socket from '../socket';
 
 const ProductList = ({ user }) => {
 
@@ -11,9 +13,38 @@ const ProductList = ({ user }) => {
   const [categories, setCategories] = useState([]);
   const [sortBy, setSortBy] = useState('newest');
   const [searchTerm, setSearchTerm] = useState('');
+  const [isAiMode, setIsAiMode] = useState(false);
 
   useEffect(() => {
     fetchCategories();
+    
+    // Connect socket if not connected
+    if (!socket.connected) socket.connect();
+
+    // Listen for live vote updates
+    const handleLiveVote = (data) => {
+      setProducts(prevProducts => {
+        return prevProducts.map(p => {
+          if (p._id === data.productId) {
+            return {
+              ...p,
+              upvotes: data.upvotes,
+              downvotes: data.downvotes,
+              totalVotes: data.totalVotes,
+              averageRating: data.averageRating,
+              votePercentage: ((data.upvotes / (data.totalVotes || 1)) * 100).toFixed(1)
+            };
+          }
+          return p;
+        });
+      });
+    };
+
+    socket.on('product:voted', handleLiveVote);
+
+    return () => {
+      socket.off('product:voted', handleLiveVote);
+    };
   }, []);
 
   useEffect(() => {
@@ -26,11 +57,11 @@ const ProductList = ({ user }) => {
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, filter, sortBy, selectedCategory]);
+  }, [searchTerm, filter, sortBy, selectedCategory, isAiMode]);
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/categories');
+      const res = await fetch(`${API_BASE_URL}/api/categories`);
       if (res.ok) {
         const data = await res.json();
         setCategories(data.data || data.categories || data || []);
@@ -44,12 +75,13 @@ const ProductList = ({ user }) => {
     try {
       setLoading(true);
       setError('');
-      const response = await fetch(`http://localhost:5000/api/products/search?q=${searchTerm}`);
+      const endpoint = isAiMode ? 'ai-search' : 'search';
+      const response = await fetch(`http://localhost:5000/api/products/${endpoint}?q=${searchTerm}`);
       if (!response.ok) throw new Error();
       const data = await response.json();
       setProducts(Array.isArray(data) ? data : []);
     } catch {
-      setError('Search failed');
+      setError(isAiMode ? 'AI Search encountered an error' : 'Search failed');
       setProducts([]);
     } finally {
       setLoading(false);
@@ -77,7 +109,7 @@ const ProductList = ({ user }) => {
       setLoading(true);
       setError('');
 
-      let url = 'http://localhost:5000/api/products';
+      let url = `${API_BASE_URL}/api/products`;
       const params = new URLSearchParams();
 
       if (filter !== 'all') params.append('status', filter);
@@ -158,24 +190,48 @@ const ProductList = ({ user }) => {
       <header className="page-header">
         <h1>All Products</h1>
 
-        <div className="search-container" style={{ margin: '20px 0', width: '100%', maxWidth: '600px' }}>
-          <input
-            type="text"
-            placeholder="Search by product name or category..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '12px 20px',
-              borderRadius: '25px',
-              border: '2px solid #e2e8f0',
-              fontSize: '1rem',
-              outline: 'none',
-              transition: 'border-color 0.2s'
-            }}
-            onFocus={(e) => e.target.style.borderColor = '#2563eb'}
-            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-          />
+        <div className="search-container" style={{ margin: '20px 0', width: '100%', maxWidth: '600px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ position: 'relative', flex: 1 }}>
+            <input
+              type="text"
+              placeholder={isAiMode ? "Describe what you're looking for (AI Mode)..." : "Search by product name or category..."}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '12px 20px',
+                paddingRight: '45px',
+                borderRadius: '25px',
+                border: isAiMode ? '2px solid #8b5cf6' : '2px solid #e2e8f0',
+                fontSize: '1rem',
+                outline: 'none',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                boxShadow: isAiMode ? '0 0 15px rgba(139, 92, 246, 0.2)' : 'none',
+                backgroundColor: isAiMode ? '#faf9ff' : '#fff'
+              }}
+            />
+            {isAiMode && <span style={{ position: 'absolute', right: '15px', top: '50%', transform: 'translateY(-50%)', fontSize: '1.2rem' }}>✨</span>}
+          </div>
+          
+          <button 
+             onClick={() => setIsAiMode(!isAiMode)}
+             style={{
+               padding: '10px 20px',
+               borderRadius: '20px',
+               border: 'none',
+               cursor: 'pointer',
+               backgroundColor: isAiMode ? '#8b5cf6' : '#e2e8f0',
+               color: isAiMode ? '#fff' : '#64748b',
+               fontWeight: '600',
+               transition: 'all 0.2s',
+               display: 'flex',
+               alignItems: 'center',
+               gap: '5px',
+               boxShadow: isAiMode ? '0 4px 12px rgba(139, 92, 246, 0.3)' : 'none'
+             }}
+          >
+            {isAiMode ? '✨ AI Mode ON' : '🤖 AI Search'}
+          </button>
         </div>
 
         <div className="filters" style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', marginBottom: '20px' }}>
@@ -215,77 +271,91 @@ const ProductList = ({ user }) => {
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="products-grid">
+      <div className="products-grid animate-fade-in">
 
         {Array.isArray(products) && products.length > 0 ? (
           products.map(product => (
 
-            <div key={product._id} className="product-card">
+            <div key={product._id} className="glass-card product-card-premium">
 
-              <div className="product-image">
+              <div className="product-card-image">
                 <img
                   src={
                     product.images?.[0] ||
-                    `https://via.placeholder.com/300x200/e2e8f0/64748b?text=${encodeURIComponent(product.name?.slice(0, 20) || "Product")}`
+                    `https://via.placeholder.com/400x250/e2e8f0/64748b?text=${encodeURIComponent(product.name?.slice(0, 20) || "Product")}`
                   }
                   alt={product.name}
                 />
+                <div className="card-price-badge">₹{product.price}</div>
               </div>
 
-              <div className="product-info">
-                <h3>{highlightText(product.name, searchTerm)}</h3>
+              <div className="product-card-body">
+                <div className="card-top-meta">
+                   <div className="badge-status-row">
+                      <span className={`badge-pill status-${product.status}`}>{product.status}</span>
+                      <span className="badge-pill category-pill">{product.category?.title}</span>
+                   </div>
+                </div>
 
-                <p className="company">
-                  {product.company?.companyName || product.company?.name}
+                <h3 className="card-title">{highlightText(product.name, searchTerm)}</h3>
+
+                <p className="card-company">
+                  by {product.company?.companyName || product.company?.name || "Unknown Creator"}
                 </p>
 
-                <p className="description">{highlightText(product.description, searchTerm)}</p>
-                <p className="price">₹{product.price}</p>
+                <p className="card-description">
+                  {product.description?.length > 90 
+                    ? product.description.substring(0, 90) + '...' 
+                    : product.description}
+                </p>
 
-                <div className="product-meta">
-                  <span className={`status ${product.status}`}>{product.status}</span>
-                  <span className="category">{product.category?.title}</span>
-                  {product.subcategory && <span className="subcategory">{product.subcategory.title}</span>}
+                <div className="card-spacer"></div>
+
+                <div className="card-voting-row">
+                   <div className="vote-chip positive">
+                      <span className="icon">👍</span> {product.upvotes || 0}
+                   </div>
+                   <div className="vote-chip negative">
+                      <span className="icon">👎</span> {product.downvotes || 0}
+                   </div>
+                   <div className="vote-chip percentage">
+                      {product.votePercentage || 0}% <span className="label">Positive</span>
+                   </div>
                 </div>
 
-                <div className="vote-stats">
-                  <span>👍 {product.upvotes || 0}</span>
-                  <span>👎 {product.downvotes || 0}</span>
-                  <span>{product.votePercentage || 0}% positive</span>
-                </div>
-
-                <div className="product-actions">
-
+                <div className="card-actions-row">
                   {user ? (
-                    <div className="vote-buttons">
+                    <div className="action-buttons-group">
                       <button
                         onClick={() => handleVote(product._id, 'upvote')}
-                        className="btn-vote btn-upvote"
+                        className="btn-action up"
+                        title="Upvote"
                       >
-                        👍 Upvote
+                        🚀 Up
                       </button>
 
                       <button
                         onClick={() => handleVote(product._id, 'downvote')}
-                        className="btn-vote btn-downvote"
+                        className="btn-action down"
+                        title="Downvote"
                       >
-                        👎 Downvote
+                        📉 Down
                       </button>
                     </div>
                   ) : (
-                    <p className="login-prompt">Login to vote on products</p>
+                    <div className="login-to-vote">Login to vote</div>
                   )}
 
-                  <Link to={`/product/${product._id}`} className="btn-view">
-                    View Details
+                  <Link to={`/product/${product._id}`} className="btn-detail">
+                    Explore
                   </Link>
-
                 </div>
               </div>
 
             </div>
 
           ))
+
         ) : (
           <div className="no-products">
             <p>No products found.</p>
@@ -299,3 +369,4 @@ const ProductList = ({ user }) => {
 };
 
 export default ProductList;
+

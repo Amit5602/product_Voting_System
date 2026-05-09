@@ -1,8 +1,9 @@
+import API_BASE_URL from '..\apiConfig';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid,
-    Tooltip, ResponsiveContainer
+    Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Legend
 } from 'recharts';
 
 /* ── Sidebar nav items ─────────────────────────────────── */
@@ -17,7 +18,7 @@ const NAV_ITEMS = [
     { id: 'settings',   icon: '⚙️', label: 'Settings'       },
 ];
 
-const API = 'http://localhost:5000';
+const API = ${API_BASE_URL}';
 
 /* ═══════════════════════════════════════════════════════ */
 const AdminDashboard = ({ user }) => {
@@ -408,15 +409,20 @@ const AdminDashboard = ({ user }) => {
         </div>
     );
 
+    const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+
     const renderAnalytics = () => (
         <div className="adm-section">
-            <h2 className="adm-section-title">📊 Analytics</h2>
-            {analytics?.votesByCategory?.length > 0 ? (
+            <h2 className="adm-section-title">📊 Depth Analytics</h2>
+            
+            <div className="analytics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: 24 }}>
+                
+                {/* 1. Votes by Category */}
                 <div className="adm-card">
                     <h3 className="adm-card-title">Votes by Category</h3>
-                    <div style={{ height: 320 }}>
+                    <div style={{ height: 300 }}>
                         <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={analytics.votesByCategory}>
+                            <BarChart data={analytics?.votesByCategory}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                                 <XAxis dataKey="name" />
                                 <YAxis />
@@ -426,7 +432,48 @@ const AdminDashboard = ({ user }) => {
                         </ResponsiveContainer>
                     </div>
                 </div>
-            ) : <p className="adm-empty">No analytics data yet.</p>}
+
+                {/* 2. Status Distribution */}
+                <div className="adm-card">
+                    <h3 className="adm-card-title">Product Lifecycle Distribution</h3>
+                    <div style={{ height: 300 }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie
+                                    data={analytics?.statusDistribution}
+                                    innerRadius={60}
+                                    outerRadius={80}
+                                    paddingAngle={5}
+                                    dataKey="value"
+                                >
+                                    {analytics?.statusDistribution?.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    ))}
+                                </Pie>
+                                <Tooltip />
+                                <Legend />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                {/* 3. User Growth Trend */}
+                <div className="adm-card" style={{ gridColumn: '1 / -1' }}>
+                    <h3 className="adm-card-title">User Onboarding Trend (Last 7 Days)</h3>
+                    <div style={{ height: 300 }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={analytics?.userGrowth}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                <XAxis dataKey="date" />
+                                <YAxis />
+                                <Tooltip />
+                                <Line type="monotone" dataKey="users" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 6 }} activeDot={{ r: 8 }} />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+            </div>
         </div>
     );
 
@@ -592,3 +639,4 @@ const AdminDashboard = ({ user }) => {
 };
 
 export default AdminDashboard;
+

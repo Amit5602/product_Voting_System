@@ -1,3 +1,4 @@
+import API_BASE_URL from '..\apiConfig';
 import React, { useState, useEffect } from 'react';
 import { io as ioClient } from 'socket.io-client';
 import { useParams, Link } from 'react-router-dom';
@@ -30,7 +31,7 @@ const SubcategoryProducts = ({ user }) => {
       try {
         const token = localStorage.getItem("token") || "";
 
-        const res = await fetch('http://localhost:5000/api/votes/my-votes', {
+        const res = await fetch(`${API_BASE_URL}/api/votes/my-votes`, {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -56,7 +57,7 @@ const SubcategoryProducts = ({ user }) => {
   useEffect(() => {
     if (!ENABLE_REALTIME) return;
 
-    const socket = ioClient('http://localhost:5000');
+    const socket = ioClient(${API_BASE_URL}');
 
     const onProductVoted = ({ productId, upvotes, downvotes, totalVotes }) => {
       setProducts(prev =>
@@ -113,7 +114,7 @@ const SubcategoryProducts = ({ user }) => {
     try {
       const token = localStorage.getItem("token") || "";
 
-      const res = await fetch('http://localhost:5000/api/votes', {
+      const res = await fetch(`${API_BASE_URL}/api/votes`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -149,7 +150,7 @@ const SubcategoryProducts = ({ user }) => {
     try {
       const token = localStorage.getItem("token") || "";
 
-      const res = await fetch('http://localhost:5000/api/votes', {
+      const res = await fetch(`${API_BASE_URL}/api/votes`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -288,3 +289,4 @@ const SubcategoryProducts = ({ user }) => {
 };
 
 export default SubcategoryProducts;
+

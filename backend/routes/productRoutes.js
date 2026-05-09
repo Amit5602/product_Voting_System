@@ -4,6 +4,7 @@ const productController = require('../controllers/productController');
 const auth = require('../middleware/auth');
 router.get('/', productController.getAllProducts);
 router.get('/search', productController.searchProducts);
+router.get('/ai-search', productController.aiSearchProducts);
 router.get('/trending', productController.getTrendingProducts);
 router.get('/leaderboard', productController.getLeaderboard);
 router.get('/subcategory/:subcategoryId', productController.getProductsBySubcategory);

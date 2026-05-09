@@ -95,12 +95,59 @@ exports.getAnalytics = async (req, res) => {
       votes: item.votes
     }));
 
+    // Product Status Distribution
+    const statusDistribution = await Product.aggregate([
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 }
+        }
+      },
+      {
+        $project: {
+          name: '$_id',
+          value: '$count',
+          _id: 0
+        }
+      }
+    ]);
+
+    // User Growth over last 7 days
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    
+    const userGrowth = await User.aggregate([
+      {
+        $match: {
+          createdAt: { $gte: sevenDaysAgo }
+        }
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          count: { $sum: 1 }
+        }
+      },
+      {
+        $sort: { _id: 1 }
+      },
+      {
+        $project: {
+          date: '$_id',
+          users: '$count',
+          _id: 0
+        }
+      }
+    ]);
+
     res.json({
       totalUsers,
       totalProducts,
       totalVotes,
       topProducts,
-      votesByCategory: formattedVotesByCategory
+      votesByCategory: formattedVotesByCategory,
+      statusDistribution,
+      userGrowth
     });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching analytics data', error: error.message });

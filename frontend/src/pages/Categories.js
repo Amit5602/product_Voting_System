@@ -1,3 +1,4 @@
+import API_BASE_URL from '..\apiConfig';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -12,7 +13,7 @@ const Categories = ({ user }) => {
 
     const fetchCategories = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/categories");
+        const response = await fetch(`${API_BASE_URL}/api/categories`);
 
         if (!response.ok) {
           throw new Error(`HTTP error! status:${response.status}`);
@@ -90,3 +91,4 @@ const Categories = ({ user }) => {
 };
 
 export default Categories;
+

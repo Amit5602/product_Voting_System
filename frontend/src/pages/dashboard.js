@@ -1,3 +1,4 @@
+import API_BASE_URL from '..\apiConfig';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -20,14 +21,14 @@ const Dashboard = ({ user, logout }) => {
       const token = localStorage.getItem("token") || "";
 
       const [productsRes, votesRes, allRes, trendingRes] = await Promise.all([
-        fetch('http://localhost:5000/api/products/user', {
+        fetch(`${API_BASE_URL}/api/products/user`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        fetch('http://localhost:5000/api/votes/my-votes', {
+        fetch(`${API_BASE_URL}/api/votes/my-votes`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        fetch('http://localhost:5000/api/products'),
-        fetch('http://localhost:5000/api/products/trending')
+        fetch(`${API_BASE_URL}/api/products`),
+        fetch(`${API_BASE_URL}/api/products/trending`)
       ]);
 
       const productsData = await productsRes.json();
@@ -215,3 +216,4 @@ const Dashboard = ({ user, logout }) => {
 };
 
 export default Dashboard;
+
