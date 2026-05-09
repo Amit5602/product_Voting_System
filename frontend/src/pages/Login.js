@@ -1,4 +1,4 @@
-import API_BASE_URL from '..\apiConfig';
+import API_BASE_URL from '../apiConfig';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 

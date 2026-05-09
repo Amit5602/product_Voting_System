@@ -1,4 +1,4 @@
-import API_BASE_URL from '..\apiConfig';
+import API_BASE_URL from '../apiConfig';
 import React, { useState, useEffect } from 'react';
 import { io as ioClient } from 'socket.io-client';
 import { useParams, Link } from 'react-router-dom';
