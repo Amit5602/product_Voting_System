@@ -47,7 +47,7 @@ const CreateProduct = ({ user }) => {
 
   const fetchSubcategories = async (categoryId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/subcategories/category/${categoryId}`);
+      const res = await fetch(`${API_BASE_URL}/api/subcategories/category/${categoryId}`);
 
       if (!res.ok) throw new Error("Failed to load subcategories");
 

@@ -57,7 +57,7 @@ const SubcategoryProducts = ({ user }) => {
   useEffect(() => {
     if (!ENABLE_REALTIME) return;
 
-    const socket = ioClient(${API_BASE_URL}');
+    const socket = ioClient(`${API_BASE_URL}`);
 
     const onProductVoted = ({ productId, upvotes, downvotes, totalVotes }) => {
       setProducts(prev =>
@@ -83,8 +83,8 @@ const SubcategoryProducts = ({ user }) => {
 
     try {
       const [subRes, prodRes] = await Promise.all([
-        fetch(`http://localhost:5000/api/subcategories/${subcategoryId}`),
-        fetch(`http://localhost:5000/api/products/subcategory/${subcategoryId}`)
+        fetch(`${API_BASE_URL}/api/subcategories/${subcategoryId}`),
+        fetch(`${API_BASE_URL}/api/products/subcategory/${subcategoryId}`)
       ]);
 
       if (!subRes.ok || !prodRes.ok) throw new Error();

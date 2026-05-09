@@ -22,8 +22,8 @@ const CategoryProducts = ({ user }) => {
         setLoading(true);
 
         const [categoryRes, subRes] = await Promise.all([
-          fetch(`http://localhost:5000/api/categories/${categoryId}`),
-          fetch(`http://localhost:5000/api/subcategories/category/${categoryId}`)
+          fetch(`${API_BASE_URL}/api/categories/${categoryId}`),
+          fetch(`${API_BASE_URL}/api/subcategories/category/${categoryId}`)
         ]);
 
         if (!categoryRes.ok || !subRes.ok) {
@@ -62,8 +62,8 @@ const CategoryProducts = ({ user }) => {
         setLoading(true);
 
         let url = selectedSubcategory
-          ? `http://localhost:5000/api/products/subcategory/${selectedSubcategory}`
-          : `http://localhost:5000/api/products/category/${categoryId}`;
+          ? `${API_BASE_URL}/api/products/subcategory/${selectedSubcategory}`
+          : `${API_BASE_URL}/api/products/category/${categoryId}`;
 
         const res = await fetch(url);
 

@@ -56,7 +56,7 @@ const ProductDetail = ({ user }) => {
   const fetchProduct = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`http://localhost:5000/api/products/${id}`);
+      const res = await fetch(`${API_BASE_URL}/api/products/${id}`);
       if (!res.ok) throw new Error();
       const data = await res.json();
       setProduct(data.product || data.data || data);
@@ -70,7 +70,7 @@ const ProductDetail = ({ user }) => {
   const fetchUserVote = async () => {
     try {
       const token = localStorage.getItem("token") || "";
-      const res = await fetch(`http://localhost:5000/api/votes/my-votes`, {
+      const res = await fetch(`${API_BASE_URL}/api/votes/my-votes`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (!res.ok) return;
@@ -83,7 +83,7 @@ const ProductDetail = ({ user }) => {
 
   const fetchComments = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/api/comments/${id}`);
+      const res = await fetch(`${API_BASE_URL}/api/comments/${id}`);
       if (res.ok) {
         const data = await res.json();
         setProductComments(data || []);
@@ -100,7 +100,7 @@ const ProductDetail = ({ user }) => {
     setSubmittingComment(true);
     try {
       const token = localStorage.getItem("token") || "";
-      const res = await fetch(`http://localhost:5000/api/comments`, {
+      const res = await fetch(`${API_BASE_URL}/api/comments`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -126,7 +126,7 @@ const ProductDetail = ({ user }) => {
     setVoting(true);
     try {
       const token = localStorage.getItem("token") || "";
-      const res = await fetch(`http://localhost:5000/api/votes`, {
+      const res = await fetch(`${API_BASE_URL}/api/votes`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -153,7 +153,7 @@ const ProductDetail = ({ user }) => {
     try {
       setVoting(true);
       const token = localStorage.getItem("token") || "";
-      const res = await fetch(`http://localhost:5000/api/votes/product/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/votes/product/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

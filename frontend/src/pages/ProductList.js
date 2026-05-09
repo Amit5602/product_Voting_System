@@ -76,7 +76,7 @@ const ProductList = ({ user }) => {
       setLoading(true);
       setError('');
       const endpoint = isAiMode ? 'ai-search' : 'search';
-      const response = await fetch(`http://localhost:5000/api/products/${endpoint}?q=${searchTerm}`);
+      const response = await fetch(`${API_BASE_URL}/api/products/${endpoint}?q=${searchTerm}`);
       if (!response.ok) throw new Error();
       const data = await response.json();
       setProducts(Array.isArray(data) ? data : []);
@@ -144,7 +144,7 @@ const ProductList = ({ user }) => {
     try {
       const token = localStorage.getItem("token") || "";
 
-      const res = await fetch(`http://localhost:5000/api/votes`, {
+      const res = await fetch(`${API_BASE_URL}/api/votes`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

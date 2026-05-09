@@ -18,7 +18,7 @@ const NAV_ITEMS = [
     { id: 'settings',   icon: '⚙️', label: 'Settings'       },
 ];
 
-const API = ${API_BASE_URL}';
+const API = API_BASE_URL;
 
 /* ═══════════════════════════════════════════════════════ */
 const AdminDashboard = ({ user }) => {
@@ -65,10 +65,10 @@ const AdminDashboard = ({ user }) => {
         setLoading(true);
         try {
             const [aRes, pRes, uRes, cRes] = await Promise.all([
-                fetch(`${API}/api/admin/analytics`, { headers: authHeaders() }),
-                fetch(`${API}/api/products`),
-                fetch(`${API}/api/admin/users`, { headers: authHeaders() }),
-                fetch(`${API}/api/categories`),
+                fetch(`${API_BASE_URL}/api/admin/analytics`, { headers: authHeaders() }),
+                fetch(`${API_BASE_URL}/api/products`),
+                fetch(`${API_BASE_URL}/api/admin/users`, { headers: authHeaders() }),
+                fetch(`${API_BASE_URL}/api/categories`),
             ]);
             if (aRes.ok) setAnalytics(await aRes.json());
             if (pRes.ok) { const d = await pRes.json(); setProducts(d.products || d.data || d || []); }
