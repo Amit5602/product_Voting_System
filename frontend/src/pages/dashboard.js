@@ -21,7 +21,7 @@ const Dashboard = ({ user, logout }) => {
       const token = localStorage.getItem("token") || "";
 
       const [productsRes, votesRes, allRes, trendingRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/products/user`, {
+        fetch(`${API_BASE_URL}/api/products/company/my-products`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
         fetch(`${API_BASE_URL}/api/votes/my-votes`, {
